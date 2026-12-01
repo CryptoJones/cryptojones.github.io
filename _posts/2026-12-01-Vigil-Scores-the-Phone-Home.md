@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Vigil Scores the Phone-Home"
-description: "Vigil now scores pairs in a Zeek connection log that keep time. The top pairs are machines that phone home on a beat; each one lands on a threat level."
+description: "RITA already scores beacons in a Zeek connection log. Vigil now imports that export through the upload path it already had."
 keywords: "Vigil, Zeek, beacon, strobe, conn.log, SOC, command and control, threat score"
 audio: /audio/posts/Vigil-Scores-the-Phone-Home.mp3
 ---
@@ -24,11 +24,13 @@ A finding arrived with the rhythm already written down. The text might say a hos
 
 Vigil could judge a beacon story. It did not measure one. Nothing in Vigil read a Zeek `conn.log`, grouped the pairs, or scored how even the gaps were. If the alert never said "every 60 seconds," Vigil had no beacon number to look at.
 
-## What my change adds
+## How the scoring got into Vigil
 
-The new code reads the connection log itself. It groups each source address with each destination address, scores each pair, and prints the pairs with the highest scores first. A pair needs at least 4 connections or it is left off the list.
+My first version built the scoring inside Vigil. The code read the connection log itself. It grouped each source address with each destination address, scored each pair, and printed the pairs with the highest scores first. A pair needed at least 4 connections or it was left off the list. The daemon could run that on a timer and file each pair as a finding.
 
-The daemon can now run that on a timer and file each pair as a finding. The console shows those findings the same way it shows any other. Nothing else about Vigil changes.
+I opened a pull request for it. The factory closed the request without merging and told me not to reinvent what already exists: RITA already scores beacons. [RITA](https://github.com/activecm/rita) is the analysis tool many SOC teams run next to Zeek. So the work changed shape. Instead of a new Vigil module, the job became getting RITA's beacon export into Vigil through the upload path that already exists, and fixing anything that gets in the way.
+
+The scoring is still worth explaining, because that is what the export carries. Here is how a beacon score is built.
 
 ```mermaid
 flowchart TD
@@ -53,7 +55,7 @@ flowchart TD
   longlevel --> base
 ```
 
-*The log goes in. A ranked list comes out. A pair that keeps a beat gets a beacon score; a pair that shouts gets a fixed score; both then land on a threat level.*
+*The log goes in. A ranked list comes out. A pair that keeps a beat gets a beacon score; a pair that shouts gets a fixed score; both then land on a threat level. RITA does this today, and its export is the list Vigil now imports.*
 
 ## The four grades behind a beacon score
 
@@ -77,7 +79,7 @@ This matters because the four grades measure regularity, and a firehose is not r
 
 ## From a score to a threat level
 
-A number from 0 to 1 is not yet a threat level. The second module turns a score into one. It maps a value onto four levels by interpolating between four thresholds and the four level scores they stand for: 0.2, 0.4, 0.6, and 0.8. Below the first threshold the value is not a threat and scores nothing; at the top threshold it caps at 0.8.
+A number from 0 to 1 is not yet a threat level. The scoring turns a score into one. It maps a value onto four levels by interpolating between four thresholds and the four level scores they stand for: 0.2, 0.4, 0.6, and 0.8. Below the first threshold the value is not a threat and scores nothing; at the top threshold it caps at 0.8.
 
 Two kinds of value go through that mapping.
 
@@ -85,36 +87,40 @@ A **beacon** score is scaled up to a 0 to 100 range and read against thresholds 
 
 A **long connection** is judged on time instead of rhythm. The code adds up how long each pair's connections lasted, and reads that total against one hour, four hours, eight hours, and twelve hours. Under an hour scores nothing; twelve hours or more tops out. A connection that simply stays open for most of a day is its own kind of suspicious, whether or not it ever kept a beat.
 
-A pair's overall threat is the higher of its beacon level and its long-connection level. A strobe carries its fixed level. The full engines this code mirrors stack a few more numbers on top, but those need a database of history behind them. This code reads only the connection log, so it stops at the level the log alone can support.
+A pair's overall threat is the higher of its beacon level and its long-connection level. A strobe carries its fixed level. The full engine stacks a few more numbers on top, like prevalence and first-seen, but those need a history store behind them.
 
 ## What a high score means
 
 A high score means the rhythm is regular. The far end may be an attacker, a time server, an update check, or a monitoring agent. The old beacon review still does the sorting, and only when a finding already describes the flow. This score does not call that review. It answers the question Vigil could not answer from the log: how much does this pair look like a timer?
 
-The arithmetic follows an open-source beacon-scoring engine that SOC analysts already use, so a high number here means the same kind of regularity a hunter already recognizes. The thresholds and level scores match that engine's shipped defaults for the same reason. This module is the scoring only. It reads a tab-separated `conn.log` and pairs IP addresses.
+The arithmetic is RITA's, the same engine SOC analysts already use, so a high number here means the same kind of regularity a hunter already recognizes. The thresholds and level scores are its shipped defaults.
 
-## What wiring it in means
+## What the rescope found
 
-The wiring is built. A design review of my proposal settled its shape.
+RITA exports its beacon view as a CSV. The header reads `Severity,Source IP,Destination IP,FQDN,Beacon Score,Strobe,Total Duration`, and so on down the row. That file is exactly the ranked list Vigil was going to build itself. So the new job was to feed it through Vigil's existing upload path and see what broke.
 
-A periodic daemon sweep reads a configured `conn.log`, scores the pairs, and writes each pair as a Finding. The finding carries the data source "zeek", the pair's threat level as its anomaly score, and the four subscores in its entity context. A severity maps off the threat level, so a beacon finding sorts next to everything else the console already gates on.
+Quite a lot broke, and all of it quietly. One of those rows went in through the generic CSV reader and came out as a finding with no severity, no entity context, and the data source stamped `csv_import` no matter what label the upload carried. Three things were in the way.
 
-Two details the review caught. Both are cheap and both are load-bearing.
+The addresses were the important one. The reader only looked for entity context in a column holding a JSON blob. A flat export has no such column, so the finding got no addresses at all. The IP-exclusion filter reads `src_ip` and `dst_ip` out of the entity context, and the beacon review skill reads them too. Both were reading nothing. An analyst's exclusion list would silently skip every beacon finding.
 
-First, a stable external id per pair. The findings table has a unique index on data source plus external id, and the ingestion path dedupes on it. Without a stable id like `zeek:source->destination`, every sweep run inserts a fresh copy of every pair and the feed fills with duplicates.
+Severity kept its capital letter. RITA writes `High`. Vigil gates on the lowercase band names, so `High` matched nothing.
 
-Second, the right keys in the entity context. The IP-exclusion filter reads a fixed list of address keys, and plain `source` is not one of them; `src_ip` and `dst_ip` are. Write the wrong keys and beacon findings silently skip the exclusions an analyst already set.
+And every re-upload duplicated the file. With no id column in the export, the reader made up a fresh random id for each row each time. Import the same export twice and you get the same beacons twice.
 
-The sweep registers as one more scheduled task in the daemon, behind a config flag that ships off by default.
+## What the fix does
 
-What stays out of the wiring, on purpose: no new table and no migration, because the Finding model already has a score field and a JSON context bag; no new API endpoint, because the findings query already filters by data source and by a minimum anomaly score; and no rollout through the detection inventory. That is the line between "wired in" and "a product change."
+One commit, four files, no migration and no new table.
 
-One caution to carry into the build: the parser reads the whole log into memory. A multi-gigabyte `conn.log` will need a size cap before this runs against a full day on a busy network.
+The generic CSV reader now normalizes the header (trim it, lowercase it, turn spaces into underscores) and reads the columns through the same alias table the Parquet importer already uses. `Source IP` becomes `source_ip`, which lands as `src_ip`. Severity goes in lowercase. A row with a `Beacon Score` and no `anomaly_score` uses the beacon score. A row that names a source and a destination gets a title, `10.55.182.100 → 13.107.3.128`, because a scored pair with a blank title is useless in a triage queue. The finding id comes from the row's own content, so importing the same file twice is one import and one skip. And the label typed at upload time finally reaches the finding.
+
+The upload path is what the factory named, so that is what got fixed. The two smaller entry points that also read CSVs still don't carry a source label, and RITA's prevalence and first-seen columns ride along un-parsed, because those need RITA's history store rather than the log.
 
 ## Where the work sits
 
-The code is two scoring files plus the sweep on a branch called `feat/beacon-scoring`: `core/ingestion/beacon_scoring.py` for the grades and the ranking, `core/ingestion/threat_scoring.py` for the threat levels, and `services/daemon/beacon_sweep.py` for the timer. Run the first on a `conn.log` and it prints the ranking. I tested the sweep against a slice of a real enterprise capture before opening the pull request, and it is open now: [PR #5520](https://github.com/Vigil-SOC/vigil/pull/5520). It is not in a Vigil release yet.
+The branch is `feat/rita-csv-import` and the pull request is open now: [PR #5566](https://github.com/Vigil-SOC/vigil/pull/5566). The earlier one, [PR #5520](https://github.com/Vigil-SOC/vigil/pull/5520), is closed; its scoring engine is the idea that got folded into RITA's.
+
+I ran the whole thing on the test box rather than trust the unit tests. RITA v5.1.2 scored a slice of a real enterprise capture, and I uploaded its 7-row beacon export through the live console with the source set to `rita`. Seven rows became seven findings, each with both addresses in its entity context, its severity lowercased, its beacon score in the anomaly field, and its pair title drawn. Uploading the same file again reported 7 duplicates skipped and imported nothing. That is the behavior an analyst would expect and the behavior the old reader did not give.
 
 [Vigil](https://github.com/Vigil-SOC/vigil) is Apache 2.0. Zeek's connection log is documented in the [Zeek manual](https://docs.zeek.org/en/master/logs/conn.html).
 
-*I am adding this module. It is not in the release yet. Nobody paid me for this post.*
+*I wrote the first version of this. The factory talked me out of it, and the second version is smaller. It is not in a Vigil release yet. Nobody paid me for this post.*

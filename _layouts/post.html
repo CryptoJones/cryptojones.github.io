@@ -15,6 +15,10 @@ layout: default
     <img class="post-hero" src="{{ page.hero | relative_url }}" alt="{{ page.hero_alt | default: page.title }}" style="display:block; width:100%; height:auto; margin-bottom:1rem;">
   {% endif %}
 
+  {% if page.subtitle %}
+    <p style="margin:0 0 1.1rem;max-width:68ch;"><em>{{ page.subtitle }}</em></p>
+  {% endif %}
+
   {% if page.audio %}
     {% include article-audio.html %}
   {% endif %}

@@ -1,12 +1,11 @@
 ---
 layout: post
 title: "AI Can't Hack Your Encryption"
+subtitle: "(If you don't use encryption)"
 description: "The NSA told national security system owners to speed up the move to post-quantum cryptography. Here is what changed, what the advisory asks for, and what to do first."
 keywords: "post-quantum cryptography, NSA, CNSA 2.0, ML-KEM, ML-DSA, harvest now decrypt later, firmware root of trust, TLS 1.3, cryptographic agility, PQC migration"
 audio: /audio/posts/AI-Cant-Hack-Your-Encryption.mp3
 ---
-
-*(If you don't use encryption)*
 
 On December 2, 2026, the National Security Agency (NSA) posted a short [press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) with an urgent word in it. It tells the owners, operators, and vendors of National Security Systems to "immediately accelerate" the move to post-quantum cryptography [1]. The release gives no new deadline. It says to hurry on work that already had deadlines.
 

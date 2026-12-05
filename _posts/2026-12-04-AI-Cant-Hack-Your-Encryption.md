@@ -2,6 +2,8 @@
 layout: post
 title: "AI Can't Hack Your Encryption"
 subtitle: "(If you don't use encryption)"
+disclaimer: |
+  **A note on terms.** Superintelligence is a specific subset of artificial intelligence, not another name for it. Nick Bostrom's book [*Superintelligence: Paths, Dangers, Strategies*](https://en.wikipedia.org/wiki/Superintelligence:_Paths,_Dangers,_Strategies) is the standard reference. The Trump Administration can fuck the hell off.
 description: "The NSA told national security system owners to speed up the move to post-quantum cryptography. Here is what changed, what the advisory asks for, and what to do first."
 keywords: "post-quantum cryptography, NSA, CNSA 2.0, ML-KEM, ML-DSA, harvest now decrypt later, firmware root of trust, TLS 1.3, cryptographic agility, PQC migration"
 audio: /audio/posts/AI-Cant-Hack-Your-Encryption.mp3
@@ -29,7 +31,7 @@ I see two reasons in the release. The first is the better-known one.
 
 NIST published its first three PQC standards in August 2024: FIPS 203 for ML-KEM, FIPS 204 for ML-DSA, and FIPS 205 for SLH-DSA [4]. FIPS 205 is a NIST standard, but it is not on the CNSA 2.0 list [3]. The NSA's list uses ML-KEM-1024 and ML-DSA-87 [2][3].
 
-The second reason is the one that changed recently. "Frontier SI companies have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use" [1]. In plain words, some technology companies told the government about findings that affect crypto systems in use today [1]. The advisory spells SI as super intelligence in its purpose section, but it does not define "frontier SI companies" [2]. The release does not name the companies. It does not name the discoveries. I am not going to guess. What it does say is that this new problem sits beside the older quantum problem [1].
+The second reason is the one that changed recently. "Frontier SI companies have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use" [1]. That is the release's own label, so I am leaving it as a quote. The advisory mentions its own "super intelligence" mission work [2]. It does not define the phrase "frontier SI companies". The release does not name the companies. It does not name the discoveries. I am not going to guess. What it does say is that this new problem sits beside the older quantum problem [1].
 
 Then there is the part that makes waiting expensive.
 
@@ -109,7 +111,7 @@ My verdict: the useful part of this release is not the alarm. It is the order of
 
 ## Sources
 
-- NSA, [*NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems*](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), press release, December 2, 2026. Source for [1]: the "immediately accelerate" language, the frontier SI discoveries, harvest now decrypt later, and the cost framing. It also covers firmware, roots of trust, the shorter action list, and the Next Steps section.
+- NSA, [*NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems*](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), press release, December 2, 2026. Source for [1]: the "immediately accelerate" language, the Frontier SI sentence, harvest now decrypt later, and the cost framing. It also covers firmware, roots of trust, the shorter action list, and the Next Steps section.
 - NSA, [*Immediate Actions to Push Toward Post-Quantum*](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), Cybersecurity Advisory PP-26-4956, December 2026, version 1.0. Source for [2]: the six ordered actions, TLS 1.3, roots of trust, vendor questions, and the appendix of CNSA 2.0 algorithms.
 - NSA, [*CNSA Suite 2.0 and Quantum Computing FAQ*](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF), version 2.2, October 2026. Source for [3]: the 2027, 2030, 2031, and 2035 dates, Executive Order 14412, and the warning about buying hardware again in 2030.
 - NIST, [*Post-Quantum Cryptography*](https://csrc.nist.gov/projects/post-quantum-cryptography), accessed December 4, 2026. Source for [4]: FIPS 203, 204, and 205 released in August 2024.

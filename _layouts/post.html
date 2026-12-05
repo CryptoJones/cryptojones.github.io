@@ -19,6 +19,10 @@ layout: default
     <p style="margin:0 0 1.1rem;max-width:68ch;"><em>{{ page.subtitle }}</em></p>
   {% endif %}
 
+  {% if page.disclaimer %}
+    <div style="margin:0 0 1.1rem;max-width:68ch;">{{ page.disclaimer | markdownify | replace: '<p>', '<p style="margin:0;">' }}</div>
+  {% endif %}
+
   {% if page.audio %}
     {% include article-audio.html %}
   {% endif %}

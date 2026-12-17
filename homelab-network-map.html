@@ -1,0 +1,542 @@
+---
+layout: null
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homelab Reference Network Topology</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Sanitized reference topology for a homelab network: UDM Pro gateway, 48-port EdgeSwitch core (MSTP + SPAN), dual Wi-Fi 6 APs, wireless client bridge, and multi-NIC security sensor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07090f; --bg-2:#0a0e16; --panel:#0c1018; --hair:#141a26;
+    --fg:#cfd8e3; --dim:#8a97a8; --dim2:#5a6678;
+    --accent:#27d4ff; --green:#55ff99; --amber:#ff9b3d; --red:#ff6e6e; --violet:#b8a8ff;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(120% 80% at 80% -10%,rgba(39,212,255,.06),transparent 60%),var(--bg);
+    color:var(--fg);font-family:var(--mono);line-height:1.6;font-size:15px;
+    padding:clamp(1rem,3vw,2.5rem) clamp(1rem,4vw,2rem) 4rem;}
+  .wrap{max-width:1680px;margin:0 auto}
+  .badge{display:inline-block;font-size:12px;letter-spacing:.08em;color:var(--amber);
+    border:1px solid #3a2a14;background:#160f06;border-radius:6px;padding:3px 10px;margin-bottom:12px}
+  h1{font-size:clamp(1.4rem,3.5vw,2rem);margin:.2rem 0 .4rem;color:var(--accent);text-shadow:0 0 14px rgba(39,212,255,.35)}
+  .sub{color:var(--dim);font-size:.95rem;margin:0 0 1.4rem;max-width:92ch}
+  h2{font-size:1.15rem;color:var(--green);margin:2rem 0 .7rem;border-bottom:1px solid var(--hair);padding-bottom:.3rem}
+  .diagram-shell{position:relative;border:1px solid #1e2e44;border-radius:12px;overflow:hidden;background:#06080e;
+    box-shadow:0 0 40px rgba(0,0,0,.6)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    padding:10px 14px;background:#0b121e;border-bottom:1px solid #1e2e44;font-size:12px;color:var(--dim)}
+  .toolbar .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#0e1826;border:1px solid #263b56;color:var(--accent);padding:5px 11px;border-radius:6px;
+    font-family:var(--mono);font-size:12px;cursor:pointer}
+  button:hover{border-color:var(--accent);background:#132134}
+  .viewport{overflow:auto;max-height:82vh;cursor:grab}
+  .viewport svg{display:block;width:100%;height:auto;min-width:980px;transform-origin:top left;transition:width .15s ease}
+  .controls{display:flex;gap:12px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+  input{background:#0b121e;border:1px solid #1e2e44;color:#e2e8f0;padding:8px 12px;border-radius:6px;
+    width:min(380px,100%);font-family:var(--mono);font-size:13px}
+  input:focus{outline:none;border-color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;background:#090e18;border:1px solid var(--hair)}
+  th,td{border-bottom:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#0e1622;color:var(--accent);font-weight:600;position:sticky;top:0}
+  tr:hover{background:#0f1a2b}
+  .up{color:var(--green)} .warn{color:var(--red);font-weight:700} .off{color:var(--dim2)}
+  .note{background:#0a0e16;border:1px solid var(--hair);border-left:4px solid var(--accent);
+    border-radius:8px;padding:12px 16px;margin:1.2rem 0;color:var(--dim);font-size:.9rem}
+  footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--hair);color:var(--dim2);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">▌ UNLISTED · SANITIZED TOPOLOGY</div>
+  <h1>Homelab Reference Network Topology</h1>
+  <p class="sub">Interactive L1–L3 map covering the UniFi gateway, 48-port PoE+ core switch (MSTP + Zeek SPAN mirror), dual Wi-Fi 6 access points, a proxy-ARP wireless client bridge, and a 5-NIC security sensor. Real IPs, hostnames, MACs, and ISP identifiers have been replaced with RFC 5737 / RFC 1918 documentation placeholders.</p>
+
+  <div class="diagram-shell">
+    <div class="toolbar">
+      <span>Scroll or use zoom controls to inspect switchports and wireless links</span>
+      <div class="btns">
+        <button type="button" onclick="setZoom(100)">Fit Width</button>
+        <button type="button" onclick="setZoom(135)">135%</button>
+        <button type="button" onclick="setZoom(180)">180%</button>
+        <button type="button" onclick="downloadSvg()">Download SVG</button>
+      </div>
+    </div>
+    <div class="viewport" id="vp">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1280" role="img" aria-label="Homelab Network Topology Diagram" font-family="'IBM Plex Mono', 'JetBrains Mono', Menlo, Consolas, monospace">
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#111a28" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06080e"/>
+      <stop offset="50%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#060911"/>
+    </linearGradient>
+    <linearGradient id="cardCore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f1826"/>
+      <stop offset="100%" stop-color="#0a101a"/>
+    </linearGradient>
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGreen" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff9f43"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1800" height="1280" fill="url(#bgGrad)"/>
+  <rect width="1800" height="1280" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="18" width="1752" height="64" rx="8" fill="#0b121e" stroke="#1e2e44" stroke-width="1.5"/>
+  <text x="46" y="47" fill="#27d4ff" font-size="22" font-weight="700" letter-spacing="1.5">HOMELAB // REFERENCE NETWORK TOPOLOGY</text>
+  <text x="46" y="69" fill="#7c93b0" font-size="12">Sanitized architecture map: UDM Pro gateway, 48-port PoE+ core switch (MSTP + SPAN), dual Wi-Fi 6 APs, and multi-NIC sensor stack</text>
+  <rect x="1310" y="30" width="446" height="40" rx="6" fill="#070b12" stroke="#1d3549"/>
+  <text x="1328" y="47" fill="#55ff99" font-size="10.8" font-weight="600">LAN: 192.168.16.0/21 (Default) | VLAN 30: 192.168.32.0/24</text>
+  <text x="1328" y="63" fill="#88a2c0" font-size="10.8">VPN: 192.168.99.0/24 (WG :51820) | WAN: 192.0.2.10/.11</text>
+
+  <!-- Legend Strip -->
+  <g transform="translate(24, 92)">
+    <rect width="1752" height="32" rx="6" fill="#0a1019" stroke="#172335"/>
+    <line x1="20" y1="16" x2="52" y2="16" stroke="#27d4ff" stroke-width="3"/>
+    <text x="60" y="20" fill="#cfd8e3" font-size="11">1 Gbps Copper</text>
+    <line x1="175" y1="16" x2="207" y2="16" stroke="#f43f5e" stroke-width="3"/>
+    <text x="215" y="20" fill="#fda4af" font-size="11">100 Mbps Link (Degraded)</text>
+    <line x1="395" y1="16" x2="427" y2="16" stroke="#ff9f43" stroke-width="2.5" stroke-dasharray="6,4"/>
+    <text x="435" y="20" fill="#ffd8a8" font-size="11">SPAN Mirror / Bridge / Loopback</text>
+    <line x1="655" y1="16" x2="687" y2="16" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4,4"/>
+    <text x="695" y="20" fill="#ddd6fe" font-size="11">Wi-Fi 5 GHz (HE80/VHT80)</text>
+    <line x1="885" y1="16" x2="917" y2="16" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2,4"/>
+    <text x="925" y="20" fill="#bae6fd" font-size="11">Wi-Fi 2.4 GHz</text>
+    <line x1="1040" y1="16" x2="1072" y2="16" stroke="#55ff99" stroke-width="2.5"/>
+    <text x="1080" y="20" fill="#bbf7d0" font-size="11">WAN / WireGuard Tunnel</text>
+    <circle cx="1270" cy="16" r="5" fill="#55ff99"/>
+    <text x="1282" y="20" fill="#cfd8e3" font-size="11">Online</text>
+    <circle cx="1355" cy="16" r="5" fill="#64748b"/>
+    <text x="1367" y="20" fill="#94a3b8" font-size="11">Offline / Reserved</text>
+    <text x="1520" y="20" fill="#ff9f43" font-size="11" font-weight="700">● 3 Diagnostic Lessons</text>
+  </g>
+
+  <!-- ==================== WIRING LAYER (BEHIND CARDS) ==================== -->
+  <path d="M 310 207 L 395 207" stroke="#55ff99" stroke-width="3.5" filter="url(#glowGreen)"/>
+  <path d="M 1025 207 L 1075 207" stroke="#55ff99" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <path d="M 624 278 L 624 352" stroke="#27d4ff" stroke-width="4" filter="url(#glowCyan)"/>
+  <path d="M 784 278 L 784 312 L 1525 312 L 1525 352" fill="none" stroke="#27d4ff" stroke-width="2.5"/>
+  <path d="M 250 532 L 250 562 L 1285 562" fill="none" stroke="#27d4ff" stroke-width="1.8" opacity="0.75"/>
+  <path d="M 380 532 L 380 554 L 1285 554" fill="none" stroke="#27d4ff" stroke-width="1.8" opacity="0.75"/>
+  <path d="M 510 532 L 510 546 L 1285 546" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="0.75"/>
+  <path d="M 645 532 L 645 572 L 1283 572" fill="none" stroke="#ff9f43" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrowAmber)"/>
+  <path d="M 780 532 L 780 594 L 210 594 L 210 622" fill="none" stroke="#27d4ff" stroke-width="2.8"/>
+  <path d="M 912 532 L 912 598 L 735 598 L 735 622" fill="none" stroke="#a78bfa" stroke-width="2.8"/>
+  <path d="M 1047 532 L 1047 598 L 1428 598 L 1428 622" fill="none" stroke="#f43f5e" stroke-width="3"/>
+
+  <!-- ==================== TIER 1: ISP + GATEWAY + WG + SNAPSHOT ==================== -->
+  <g transform="translate(40, 146)">
+    <rect width="270" height="122" rx="10" fill="url(#cardCore)" stroke="#55ff99" stroke-width="1.8"/>
+    <text x="16" y="26" fill="#55ff99" font-size="14" font-weight="700">ISP // FIBER UPLINK</text>
+    <text x="16" y="45" fill="#94a3b8" font-size="11">Gateway: 192.0.2.1 (eth8)</text>
+    <rect x="14" y="56" width="242" height="22" rx="4" fill="#07130e" stroke="#1e4631"/>
+    <text x="22" y="71" fill="#86efac" font-size="10.8">192.0.2.10/24  LAN Primary SNAT</text>
+    <rect x="14" y="84" width="242" height="22" rx="4" fill="#07130e" stroke="#1e4631"/>
+    <text x="22" y="99" fill="#86efac" font-size="10.8">192.0.2.11/24  sensor-01 SNAT</text>
+  </g>
+  <rect x="316" y="185" width="76" height="18" rx="4" fill="#070d14" stroke="#55ff99" stroke-width="1"/>
+  <text x="354" y="198" text-anchor="middle" fill="#55ff99" font-size="10" font-weight="700">1G WAN (P9)</text>
+
+  <g transform="translate(395, 138)">
+    <rect width="630" height="140" rx="10" fill="url(#cardCore)" stroke="#27d4ff" stroke-width="2.2" filter="url(#glowCyan)"/>
+    <circle cx="20" cy="22" r="5" fill="#55ff99"/>
+    <text x="32" y="27" fill="#27d4ff" font-size="16" font-weight="700">gateway-udmp — UniFi Dream Machine Pro</text>
+    <text x="455" y="27" fill="#7c93b0" font-size="10.8">UniFi OS | Net Controller</text>
+    <text x="18" y="48" fill="#e2e8f0" font-size="10.2">br0 (Default): 192.168.16.1/21  |  Honeypot: 192.168.16.2  |  br30 (Home-IoT): 192.168.32.1/24 (V30)</text>
+    <text x="18" y="65" fill="#94a3b0" font-size="10">DHCP: 192.168.16.21–23.254  |  Static DNS: gpu-01 → .20.254  |  Syslog → sensor-01:514/udp</text>
+
+    <rect x="18" y="81" width="136" height="45" rx="5" fill="#08121d" stroke="#55ff99"/>
+    <text x="86" y="100" text-anchor="middle" fill="#55ff99" font-size="11" font-weight="700">Port 9 (eth8)</text>
+    <text x="86" y="116" text-anchor="middle" fill="#cbd5e1" font-size="10">WAN 1000M UP</text>
+
+    <rect x="166" y="81" width="150" height="45" rx="5" fill="#08121d" stroke="#27d4ff"/>
+    <text x="241" y="100" text-anchor="middle" fill="#27d4ff" font-size="11" font-weight="700">Port 2 (eth1)</text>
+    <text x="241" y="116" text-anchor="middle" fill="#cbd5e1" font-size="10">→ core-sw 0/2 (1G)</text>
+
+    <rect x="328" y="81" width="150" height="45" rx="5" fill="#08121d" stroke="#27d4ff"/>
+    <text x="403" y="100" text-anchor="middle" fill="#27d4ff" font-size="11" font-weight="700">Port 8 (eth7)</text>
+    <text x="403" y="116" text-anchor="middle" fill="#cbd5e1" font-size="10">→ sensor eno4 (1G)</text>
+
+    <rect x="490" y="81" width="122" height="45" rx="5" fill="#0b111a" stroke="#334155"/>
+    <text x="551" y="100" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">SFP+ 10 / 11</text>
+    <text x="551" y="116" text-anchor="middle" fill="#64748b" font-size="10">DOWN / Unused</text>
+  </g>
+
+  <g transform="translate(1075, 146)">
+    <rect width="305" height="122" rx="10" fill="url(#cardCore)" stroke="#55ff99" stroke-width="1.6"/>
+    <text x="16" y="26" fill="#55ff99" font-size="13.5" font-weight="700">WireGuard VPN (wg0)</text>
+    <text x="16" y="46" fill="#e2e8f0" font-size="11.2">192.168.99.10/24  |  UDP :51820</text>
+    <text x="16" y="66" fill="#94a3b0" font-size="10.8">4 Configured Peers (.2 – .5)</text>
+    <text x="16" y="84" fill="#94a3b0" font-size="10.8">Remote laptop &amp; mobile access</text>
+    <text x="16" y="104" fill="#64748b" font-size="10.5">Split-tunnel LAN reachability</text>
+  </g>
+
+  <g transform="translate(1410, 146)">
+    <rect width="365" height="122" rx="10" fill="#0b111c" stroke="#1e2e44" stroke-width="1.5"/>
+    <text x="16" y="26" fill="#27d4ff" font-size="13" font-weight="700">ARCHITECTURE SUMMARY</text>
+    <text x="16" y="48" fill="#cbd5e1" font-size="10.8">• Infra: 1 GW + 1 Core SW + 2 Wi-Fi 6 APs</text>
+    <text x="16" y="66" fill="#cbd5e1" font-size="10.8">• Active: 18 LAN clients + P2P/VPN links</text>
+    <text x="16" y="84" fill="#cbd5e1" font-size="10.8">• Core Switch: 10 UP ports (1 at 100M)</text>
+    <text x="16" y="102" fill="#cbd5e1" font-size="10.8">• Stack: SIEM, Zeek SPAN, LLM, ZFS NAS</text>
+  </g>
+
+  <rect x="550" y="302" width="148" height="20" rx="4" fill="#070d14" stroke="#27d4ff"/>
+  <text x="624" y="316" text-anchor="middle" fill="#27d4ff" font-size="10.2" font-weight="700">1 Gbps Trunk (P2 ↔ 0/2)</text>
+
+  <rect x="1022" y="302" width="262" height="20" rx="4" fill="#070d14" stroke="#27d4ff"/>
+  <text x="1153" y="316" text-anchor="middle" fill="#27d4ff" font-size="10" font-weight="700">Direct 1G: gateway P8 → sensor eno4 (.20.116)</text>
+
+  <!-- ==================== TIER 2: CORE SWITCH ==================== -->
+  <g transform="translate(40, 352)">
+    <rect width="1210" height="180" rx="10" fill="url(#cardCore)" stroke="#27d4ff" stroke-width="2.2" filter="url(#glowCyan)"/>
+    <circle cx="22" cy="24" r="5" fill="#55ff99"/>
+    <text x="35" y="29" fill="#27d4ff" font-size="16" font-weight="700">core-sw-48 — EdgeSwitch 48 750W (Core Switch)</text>
+    <text x="580" y="29" fill="#94a3b0" font-size="11.2">IP: 192.168.19.199  |  MAC: 02:00:00:00:00:02  |  MSTP Enabled (Priority 32768)</text>
+    <text x="20" y="49" fill="#7c93b0" font-size="11">VLAN 1 (default) untagged  |  Injector-powered APs (switch PoE unused)  |  Ports 0/1 &amp; 0/37 currently DOWN</text>
+
+    <rect x="20" y="64" width="120" height="96" rx="6" fill="#091523" stroke="#27d4ff" stroke-width="1.5"/>
+    <text x="80" y="84" text-anchor="middle" fill="#27d4ff" font-size="12" font-weight="700">Port 0/2</text>
+    <text x="80" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="80" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10">gateway eth1</text>
+    <text x="80" y="133" text-anchor="middle" fill="#94a3b0" font-size="9.5">GW + eno4</text>
+    <text x="80" y="148" text-anchor="middle" fill="#64748b" font-size="9">LLDP uplink</text>
+
+    <rect x="150" y="64" width="120" height="96" rx="6" fill="#091523" stroke="#27d4ff" stroke-width="1.5"/>
+    <text x="210" y="84" text-anchor="middle" fill="#27d4ff" font-size="12" font-weight="700">Port 0/11</text>
+    <text x="210" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="210" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10">sensor eno1</text>
+    <text x="210" y="133" text-anchor="middle" fill="#94a3b0" font-size="9.5">192.168.20.113</text>
+    <text x="210" y="148" text-anchor="middle" fill="#64748b" font-size="9">Primary / SIEM</text>
+
+    <rect x="280" y="64" width="120" height="96" rx="6" fill="#091523" stroke="#27d4ff" stroke-width="1.5"/>
+    <text x="340" y="84" text-anchor="middle" fill="#27d4ff" font-size="12" font-weight="700">Port 0/38</text>
+    <text x="340" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="340" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10">sensor eno3</text>
+    <text x="340" y="133" text-anchor="middle" fill="#94a3b0" font-size="9.5">192.168.20.115</text>
+    <text x="340" y="148" text-anchor="middle" fill="#64748b" font-size="9">Service NIC</text>
+
+    <rect x="410" y="64" width="120" height="96" rx="6" fill="#091523" stroke="#27d4ff" stroke-width="1.5"/>
+    <text x="470" y="84" text-anchor="middle" fill="#27d4ff" font-size="12" font-weight="700">Port 0/45</text>
+    <text x="470" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="470" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10">sensor BMC</text>
+    <text x="470" y="133" text-anchor="middle" fill="#94a3b0" font-size="9.5">192.168.21.254</text>
+    <text x="470" y="148" text-anchor="middle" fill="#64748b" font-size="9">OOB Mgmt</text>
+
+    <rect x="540" y="64" width="130" height="96" rx="6" fill="#171209" stroke="#ff9f43" stroke-width="1.8"/>
+    <text x="605" y="84" text-anchor="middle" fill="#ff9f43" font-size="12" font-weight="700">Port 0/47</text>
+    <text x="605" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="605" y="118" text-anchor="middle" fill="#ffd8a8" font-size="10">sensor eno2 (SPAN)</text>
+    <text x="605" y="133" text-anchor="middle" fill="#fbbf24" font-size="9.5">Zeek Mirror Port</text>
+    <text x="605" y="148" text-anchor="middle" fill="#94a3b8" font-size="9">Promisc / No IP</text>
+
+    <rect x="680" y="64" width="120" height="96" rx="6" fill="#091523" stroke="#27d4ff" stroke-width="1.5"/>
+    <text x="740" y="84" text-anchor="middle" fill="#27d4ff" font-size="12" font-weight="700">Port 0/15</text>
+    <text x="740" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="740" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10">nas-storage-01</text>
+    <text x="740" y="133" text-anchor="middle" fill="#94a3b0" font-size="9.5">192.168.21.18</text>
+    <text x="740" y="148" text-anchor="middle" fill="#64748b" font-size="9">ZFS NAS / enp3s0</text>
+
+    <rect x="810" y="64" width="125" height="96" rx="6" fill="#121024" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="872" y="84" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Port 0/48</text>
+    <text x="872" y="100" text-anchor="middle" fill="#55ff99" font-size="10.5">1000M UP</text>
+    <text x="872" y="118" text-anchor="middle" fill="#ede9fe" font-size="10">ap-downstairs</text>
+    <text x="872" y="133" text-anchor="middle" fill="#94a3b0" font-size="9.5">192.168.21.27</text>
+    <text x="872" y="148" text-anchor="middle" fill="#64748b" font-size="9">8 Wireless MACs</text>
+
+    <rect x="945" y="64" width="125" height="96" rx="6" fill="#1e0f14" stroke="#f43f5e" stroke-width="1.8"/>
+    <text x="1007" y="84" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700">Port 0/25</text>
+    <text x="1007" y="100" text-anchor="middle" fill="#fb7185" font-size="10.5" font-weight="700">100M UP [!]</text>
+    <text x="1007" y="118" text-anchor="middle" fill="#ffe4e6" font-size="10">ap-upstairs</text>
+    <text x="1007" y="133" text-anchor="middle" fill="#cbd5e1" font-size="9.5">192.168.16.114</text>
+    <text x="1007" y="148" text-anchor="middle" fill="#fda4af" font-size="9">5 Wireless MACs</text>
+
+    <rect x="1080" y="64" width="112" height="96" rx="6" fill="#1b130a" stroke="#ff9f43" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="1136" y="84" text-anchor="middle" fill="#ff9f43" font-size="11.5" font-weight="700">0/29 ↔ 0/33</text>
+    <text x="1136" y="100" text-anchor="middle" fill="#fbbf24" font-size="10">1000M LOOP [!]</text>
+    <text x="1136" y="118" text-anchor="middle" fill="#fde68a" font-size="9.5">Self-LLDP patch</text>
+    <text x="1136" y="133" text-anchor="middle" fill="#cbd5e1" font-size="9">MSTP Loop Guard</text>
+    <text x="1136" y="148" text-anchor="middle" fill="#cbd5e1" font-size="9">Mirrored counters</text>
+  </g>
+
+  <!-- ==================== TIER 2 RIGHT: SEC-SENSOR-01 ==================== -->
+  <g transform="translate(1285, 352)">
+    <rect width="490" height="236" rx="10" fill="url(#cardCore)" stroke="#27d4ff" stroke-width="2"/>
+    <circle cx="20" cy="24" r="5" fill="#55ff99"/>
+    <text x="34" y="29" fill="#27d4ff" font-size="15" font-weight="700">sec-sensor-01 — Security Server</text>
+    <text x="350" y="29" fill="#55ff99" font-size="10.5">SNAT Egress: .2.11</text>
+    <text x="18" y="50" fill="#cbd5e1" font-size="10.5">• eno1: 192.168.20.113/21 (sw 0/11, 1G)  [Primary / Syslog]</text>
+    <text x="18" y="68" fill="#ffd8a8" font-size="10.5">• eno2: No IPv4 — Promisc (sw 0/47, 1G) [Zeek SPAN Mirror]</text>
+    <text x="18" y="86" fill="#cbd5e1" font-size="10.5">• eno3: 192.168.20.115/21 (sw 0/38, 1G) [Web / Proxy UI]</text>
+    <text x="18" y="104" fill="#cbd5e1" font-size="10.5">• eno4: 192.168.20.116/21 (gw P8, 1G)   [Direct GW Link]</text>
+    <text x="18" y="122" fill="#94a3b8" font-size="10.5">• BMC:  192.168.21.254    (sw 0/45, 1G) [OOB Lights-Out]</text>
+    <rect x="16" y="136" width="458" height="84" rx="6" fill="#070d16" stroke="#1e2e44"/>
+    <text x="26" y="154" fill="#38bdf8" font-size="11" font-weight="700">Containerized Analytics Stack:</text>
+    <text x="26" y="172" fill="#94a3b8" font-size="10.2">• SIEM Backend &amp; Agents, Reverse Proxy (Caddy)</text>
+    <text x="26" y="189" fill="#94a3b8" font-size="10.2">• zeek-mirror, RITA ClickHouse, syslog-ng (:5514/:6514)</text>
+    <text x="26" y="206" fill="#94a3b8" font-size="10.2">• PostgreSQL, Redis, Qdrant Vector DB</text>
+  </g>
+
+  <rect x="930" y="553" width="225" height="18" rx="4" fill="#171209" stroke="#ff9f43"/>
+  <text x="1042" y="566" text-anchor="middle" fill="#ff9f43" font-size="9.5" font-weight="700">0/11, 0/38, 0/45, 0/47 (SPAN) → sensor</text>
+
+  <!-- ==================== TIER 3: NAS + APs ==================== -->
+  <g transform="translate(40, 622)">
+    <rect width="340" height="218" rx="10" fill="url(#cardCore)" stroke="#27d4ff" stroke-width="2"/>
+    <circle cx="20" cy="24" r="5" fill="#55ff99"/>
+    <text x="34" y="29" fill="#27d4ff" font-size="15" font-weight="700">nas-storage-01 — NAS &amp; Hub</text>
+    <text x="18" y="50" fill="#e2e8f0" font-size="11.2">IP: 192.168.21.18/21 (enp3s0, 1G)</text>
+    <text x="18" y="68" fill="#94a3b0" font-size="10.8">Uplink: core-sw-48 Port 0/15</text>
+    <rect x="16" y="80" width="308" height="72" rx="6" fill="#070d16" stroke="#1e2e44"/>
+    <text x="26" y="98" fill="#38bdf8" font-size="11" font-weight="700">Services:</text>
+    <text x="26" y="115" fill="#94a3b8" font-size="10.2">• ZFS Pool (SMB :445, NFS :111)</text>
+    <text x="26" y="131" fill="#94a3b8" font-size="10.2">• Git Forge (:3000/:22022), Small LLM (:8085)</text>
+    <text x="26" y="146" fill="#94a3b8" font-size="10.2">• Model Staging &amp; Sync Mesh</text>
+    <rect x="16" y="162" width="308" height="40" rx="6" fill="#07130e" stroke="#1e4631"/>
+    <text x="26" y="180" fill="#55ff99" font-size="10.8" font-weight="700">VPN Tunnel: wg-egress (192.168.98.2/32)</text>
+    <text x="26" y="195" fill="#86efac" font-size="10">Point-to-point WireGuard egress</text>
+  </g>
+  <rect x="148" y="584" width="124" height="18" rx="4" fill="#070d14" stroke="#27d4ff"/>
+  <text x="210" y="597" text-anchor="middle" fill="#27d4ff" font-size="10" font-weight="700">0/15 → enp3s0 (1G)</text>
+
+  <!-- ap-downstairs -->
+  <g transform="translate(420, 622)">
+    <rect width="630" height="432" rx="10" fill="url(#cardCore)" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="20" cy="24" r="5" fill="#55ff99"/>
+    <text x="34" y="29" fill="#c4b5fd" font-size="15.5" font-weight="700">ap-downstairs — UniFi U6-Pro AP</text>
+    <text x="455" y="29" fill="#55ff99" font-size="11">core-sw 0/48 @ 1000M</text>
+    <text x="18" y="49" fill="#cbd5e1" font-size="10.8">IP: 192.168.21.27  |  MAC: 02:00:00:00:00:48  |  PoE Injector Powered</text>
+    <text x="18" y="66" fill="#94a3b0" font-size="10">5 GHz: Ch 36 (HE80, 2.4 Gbps)  |  2.4 GHz: Ch 11 (HT20)  |  SSIDs: Home-LAN + Home-IoT (VLAN 30)</text>
+
+    <g transform="translate(18, 82)">
+      <rect width="340" height="114" rx="8" fill="#08121f" stroke="#27d4ff" stroke-width="1.6"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#27d4ff" font-size="12.5" font-weight="700">gpu-compute-01 — Inference &amp; App Host</text>
+      <text x="14" y="41" fill="#e2e8f0" font-size="10.2">• wifi3 (AX210): 192.168.20.254  HE80 864/1201M</text>
+      <text x="14" y="57" fill="#ffd8a8" font-size="10.2">• enp8s0 (1G): 192.168.23.199 via Wireless Bridge</text>
+      <text x="14" y="75" fill="#94a3b8" font-size="9.8">Services: Local LLM Engine, Image Gen, Git Forge,</text>
+      <text x="14" y="90" fill="#94a3b8" font-size="9.8">Web Reverse Proxy, Containerized Services</text>
+      <text x="14" y="105" fill="#64748b" font-size="9.5">OOB KVM console wired to kvm-console-pc</text>
+    </g>
+
+    <g transform="translate(374, 82)">
+      <rect width="238" height="114" rx="8" fill="#171209" stroke="#ff9f43" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#ff9f43" font-size="11.5" font-weight="700">Wireless Bridge (5 GHz)</text>
+      <text x="14" y="42" fill="#fde68a" font-size="10.2">MAC: 02:00:00:00:01:3c</text>
+      <text x="14" y="58" fill="#cbd5e1" font-size="9.8">5 GHz Ch 36 @ 1300 Mbps (-53 dBm)</text>
+      <text x="14" y="75" fill="#ffd8a8" font-size="9.8">Proxy-ARPs wired clients behind it:</text>
+      <text x="14" y="91" fill="#94a3b8" font-size="9.8">• gpu-compute-01 enp8s0 [Active]</text>
+      <text x="14" y="106" fill="#64748b" font-size="9.5">• ip-camera-01 (.18.109) [Offline]</text>
+    </g>
+    <path d="M 358 139 L 374 139" stroke="#ff9f43" stroke-width="2" stroke-dasharray="3,2"/>
+
+    <g transform="translate(18, 210)">
+      <rect width="290" height="72" rx="7" fill="#08121f" stroke="#a78bfa"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#e2e8f0" font-size="12" font-weight="700">workstation-mac</text>
+      <text x="14" y="41" fill="#cbd5e1" font-size="10">en1 (Wi-Fi): 192.168.20.199 (HE80 1080/816M)</text>
+      <text x="14" y="58" fill="#94a3b8" font-size="9.8">en0 (GbE): inactive | Mounts NAS SMB</text>
+    </g>
+
+    <g transform="translate(322, 210)">
+      <rect width="290" height="72" rx="7" fill="#08121f" stroke="#a78bfa"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#e2e8f0" font-size="12" font-weight="700">kvm-console-pc</text>
+      <text x="14" y="41" fill="#cbd5e1" font-size="10">Wi-Fi: 192.168.18.131 (HE80 864/1201M)</text>
+      <text x="14" y="58" fill="#94a3b8" font-size="9.8">USB/HDMI KVM attached to gpu-compute-01</text>
+    </g>
+
+    <g transform="translate(18, 296)">
+      <rect width="594" height="120" rx="7" fill="#070d16" stroke="#334155"/>
+      <text x="14" y="22" fill="#c4b5fd" font-size="11.5" font-weight="700">Media, IoT &amp; Reserved Clients on ap-downstairs (Home-LAN)</text>
+      <text x="14" y="43" fill="#cbd5e1" font-size="10">● smart-tv         192.168.22.195  (02:00:00:00:02:01)  5 GHz Ch 36 VHT80 650/585M</text>
+      <text x="14" y="61" fill="#cbd5e1" font-size="10">● voice-assistant  192.168.22.123  (02:00:00:00:02:02)  5 GHz Ch 36 VHT80 97/29M</text>
+      <text x="14" y="79" fill="#bae6fd" font-size="10">● smart-plug       192.168.16.148  (02:00:00:00:02:03)  2.4 GHz Ch 11 HT20 26/19M</text>
+      <text x="14" y="99" fill="#64748b" font-size="9.5">○ Offline/Reserved: mobile-01 (.20.190), desktop-mini (.18.161), lab-node (.18.81), laptop-03 (.20.200)</text>
+    </g>
+  </g>
+  <rect x="664" y="588" width="142" height="18" rx="4" fill="#070d14" stroke="#a78bfa"/>
+  <text x="735" y="601" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">0/48 → ap-down (1000M)</text>
+
+  <!-- ap-upstairs -->
+  <g transform="translate(1080, 622)">
+    <rect width="695" height="432" rx="10" fill="url(#cardCore)" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="20" cy="24" r="5" fill="#55ff99"/>
+    <text x="34" y="29" fill="#c4b5fd" font-size="15.5" font-weight="700">ap-upstairs — UniFi U6-Pro AP</text>
+    <text x="512" y="29" fill="#fb7185" font-size="11" font-weight="700">core-sw 0/25 @ 100M [!]</text>
+    <text x="18" y="49" fill="#cbd5e1" font-size="10.8">IP: 192.168.16.114  |  MAC: 02:00:00:00:00:25  |  PoE Injector Powered</text>
+    <text x="18" y="66" fill="#94a3b0" font-size="10">5 GHz: Ch 149 (HE80, 2.4 Gbps)  |  2.4 GHz: Ch 1 (HT20)  |  SSIDs: Home-LAN + Home-IoT (VLAN 30)</text>
+
+    <g transform="translate(18, 82)">
+      <rect width="320" height="114" rx="8" fill="#08121f" stroke="#27d4ff" stroke-width="1.6"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#27d4ff" font-size="12.5" font-weight="700">workstation-linux — Laptop</text>
+      <text x="14" y="41" fill="#e2e8f0" font-size="10">• wlan0:    192.168.19.183/21 (HE80 324/272M)</text>
+      <text x="14" y="57" fill="#55ff99" font-size="10">• eth-p2p:  192.168.50.2/24 (Direct P2P Eth)</text>
+      <text x="14" y="75" fill="#94a3b8" font-size="9.8">dGPU + eGPU dock, primary control box</text>
+      <text x="14" y="90" fill="#94a3b8" font-size="9.8">Automated wired metric-700 WAN failover</text>
+    </g>
+
+    <g transform="translate(366, 82)">
+      <rect width="311" height="114" rx="8" fill="#08121f" stroke="#55ff99" stroke-width="1.5"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#55ff99" font-size="12.5" font-weight="700">compute-node-02 — Dual-GPU</text>
+      <text x="14" y="41" fill="#e2e8f0" font-size="10">• Direct Eth: 192.168.50.50 (02:00:00:00:03:01)</text>
+      <text x="14" y="57" fill="#94a3b0" font-size="10">• LAN IP:     192.168.23.178 (Ubuntu LTS)</text>
+      <text x="14" y="75" fill="#94a3b8" font-size="9.8">Secondary compute node, wired P2P link</text>
+      <text x="14" y="90" fill="#64748b" font-size="9.5">LAN .23.178 offline; P2P .50.50 reachable</text>
+    </g>
+    <path d="M 338 139 L 366 139" stroke="#55ff99" stroke-width="2.5"/>
+
+    <g transform="translate(18, 210)">
+      <rect width="320" height="72" rx="7" fill="#08121f" stroke="#a78bfa"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#e2e8f0" font-size="11.5" font-weight="700">laptop-01 &amp; laptop-02 (macOS)</text>
+      <text x="14" y="41" fill="#cbd5e1" font-size="10">• laptop-01: 192.168.23.237 (5 GHz HE80)</text>
+      <text x="14" y="58" fill="#cbd5e1" font-size="10">• laptop-02: 192.168.21.110 (VHT80 780/702M)</text>
+    </g>
+
+    <g transform="translate(352, 210)">
+      <rect width="325" height="72" rx="7" fill="#08121f" stroke="#38bdf8"/>
+      <circle cx="14" cy="18" r="4" fill="#55ff99"/>
+      <text x="26" y="23" fill="#e2e8f0" font-size="11.5" font-weight="700">IoT &amp; Mobile on ap-upstairs</text>
+      <text x="14" y="41" fill="#bae6fd" font-size="10">● iot-hub:       192.168.19.42 (2.4G Ch 1, 72M)</text>
+      <text x="14" y="58" fill="#cbd5e1" font-size="10">● wifi6-client:  192.168.18.230 (HE80 6/576M)</text>
+    </g>
+
+    <g transform="translate(18, 296)">
+      <rect width="659" height="120" rx="7" fill="#070d16" stroke="#334155"/>
+      <text x="14" y="22" fill="#94a3b8" font-size="11.5" font-weight="700">Offline / Sporadic / Mesh Edge Nodes</text>
+      <text x="14" y="43" fill="#94a3b8" font-size="9.6">○ rf-mesh-pi (SBC Mesh Node)    Reserved .19.27 (eth) / .19.52 (wifi)  LoRa Radios + Local AP 192.168.88.0/24</text>
+      <text x="14" y="61" fill="#94a3b8" font-size="9.6">○ legacy-server (Decommissioned) Last IP 192.168.20.61                 Archived onto nas-storage-01</text>
+      <text x="14" y="79" fill="#94a3b8" font-size="9.6">○ ip-camera-01                  Last IP 192.168.18.109                 Behind Wireless Bridge (offline)</text>
+      <text x="14" y="99" fill="#fda4af" font-size="9.5">Note: ap-upstairs 100M link caps upstairs 5 GHz throughput (workstation-linux, laptop-01/02) to ~94 Mbps.</text>
+    </g>
+  </g>
+  <rect x="1340" y="588" width="176" height="18" rx="4" fill="#1e0f14" stroke="#f43f5e"/>
+  <text x="1428" y="601" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">0/25 → ap-up (100M [!])</text>
+
+  <!-- ==================== BOTTOM DIAGNOSTIC FINDINGS BAR ==================== -->
+  <g transform="translate(24, 1080)">
+    <rect width="1752" height="172" rx="10" fill="#090e18" stroke="#1e2e44" stroke-width="1.5"/>
+    <text x="20" y="28" fill="#ff9f43" font-size="14" font-weight="700">TOPOLOGY LESSONS &amp; DIAGNOSTIC OBSERVATIONS</text>
+
+    <rect x="20" y="42" width="558" height="114" rx="7" fill="#1b0d12" stroke="#f43f5e"/>
+    <text x="34" y="63" fill="#fda4af" font-size="12" font-weight="700">1. Uplink Negotiating 100 Mbps (Port 0/25)</text>
+    <text x="34" y="83" fill="#fecdd3" font-size="10.2">• Switch telemetry reports 100-full with interface errors (4), and</text>
+    <text x="34" y="100" fill="#fecdd3" font-size="10.2">  poe: None confirms an inline PoE injector powers the U6-Pro.</text>
+    <text x="34" y="116" fill="#fecdd3" font-size="10.2">• A 100M injector or damaged cable pair silently caps an entire</text>
+    <text x="34" y="135" fill="#fca5a5" font-size="10.2">  2.4 Gbps Wi-Fi 6 radio to ~94 Mbps upstream.</text>
+
+    <rect x="596" y="42" width="558" height="114" rx="7" fill="#191108" stroke="#ff9f43"/>
+    <text x="610" y="63" fill="#ff9f43" font-size="12" font-weight="700">2. Self-Loop Patch Protected by MSTP (0/29 ↔ 0/33)</text>
+    <text x="610" y="83" fill="#fde68a" font-size="10.2">• LLDP shows port 0/29 seeing 0/33 on the same switch chassis.</text>
+    <text x="610" y="100" fill="#fde68a" font-size="10.2">• Exact counter symmetry (rx 72 / tx 1696 vs rx 1696 / tx 72)</text>
+    <text x="610" y="116" fill="#fde68a" font-size="10.2">  proves a physical patch loop that MSTP (priority 32768) cleanly</text>
+    <text x="610" y="135" fill="#fcd34d" font-size="10.2">  blocked before a broadcast storm could occur.</text>
+
+    <rect x="1172" y="42" width="560" height="114" rx="7" fill="#09131f" stroke="#27d4ff"/>
+    <text x="1186" y="63" fill="#27d4ff" font-size="12" font-weight="700">3. Proxy-ARP Bridges &amp; Multi-NIC Sensor Layout</text>
+    <text x="1186" y="83" fill="#bae6fd" font-size="10.2">• A wireless client bridge proxy-ARPs every wired MAC behind it</text>
+    <text x="1186" y="100" fill="#bae6fd" font-size="10.2">  with its own radio MAC — confusing ARP/UniFi client tables.</text>
+    <text x="1186" y="118" fill="#bae6fd" font-size="10.2">• sec-sensor-01 isolates SIEM, Zeek SPAN capture (no IP), web UI,</text>
+    <text x="1186" y="135" fill="#bae6fd" font-size="10.2">  direct gateway link, and OOB BMC across 5 physical RJ45 ports.</text>
+  </g>
+</svg>
+    </div>
+  </div>
+
+  <h2>Port &amp; Endpoint Inventory</h2>
+  <div class="controls">
+    <input id="q" placeholder="Filter by node, IP, port, link speed, or role..." oninput="filterRows()"/>
+    <span id="cnt" style="font-size:12px;color:var(--dim)"></span>
+  </div>
+  <table id="inv">
+    <thead>
+      <tr><th>Node / Interface</th><th>Placeholder IP</th><th>Doc MAC</th><th>Attachment / Uplink</th><th>Link / Band</th><th>State</th><th>Role &amp; Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>gateway-udmp (UDM Pro)</td><td>192.168.16.1 / 192.0.2.10</td><td>02:00:00:00:00:01</td><td>Fiber ISP (Port 9 / eth8)</td><td>1000M</td><td class="up">UP</td><td>Gateway, WG 192.168.99.10/24, VLAN 30 .32.1/24</td></tr>
+      <tr><td>core-sw-48 (ES-48-750W)</td><td>192.168.19.199</td><td>02:00:00:00:00:02</td><td>gateway Port 2 ↔ 0/2</td><td>1000M</td><td class="up">UP</td><td>Core Switch, MSTP enabled (priority 32768), VLAN 1</td></tr>
+      <tr><td>ap-downstairs (U6-Pro)</td><td>192.168.21.27</td><td>02:00:00:00:00:48</td><td>core-sw-48 0/48</td><td>1000M</td><td class="up">UP</td><td>5 GHz Ch 36 HE80 / 2.4 GHz Ch 11, PoE injector</td></tr>
+      <tr><td>ap-upstairs (U6-Pro)</td><td>192.168.16.114</td><td>02:00:00:00:00:25</td><td>core-sw-48 0/25</td><td class="warn">100M [!]</td><td class="up">UP</td><td>5 GHz Ch 149 HE80 / 2.4 GHz Ch 1, PoE injector, 4 errors</td></tr>
+      <tr><td>sec-sensor-01 eno1</td><td>192.168.20.113</td><td>02:00:00:00:01:01</td><td>core-sw-48 0/11</td><td>1000M</td><td class="up">UP</td><td>Primary NIC, SNAT 192.0.2.11, SIEM syslog target</td></tr>
+      <tr><td>sec-sensor-01 eno2 (SPAN)</td><td>— (Promiscuous)</td><td>02:00:00:00:01:02</td><td>core-sw-48 0/47</td><td>1000M</td><td class="up">UP</td><td>Zeek SPAN Mirror Port (no IPv4)</td></tr>
+      <tr><td>sec-sensor-01 eno3</td><td>192.168.20.115</td><td>02:00:00:00:01:03</td><td>core-sw-48 0/38</td><td>1000M</td><td class="up">UP</td><td>Secondary service / reverse-proxy interface</td></tr>
+      <tr><td>sec-sensor-01 eno4</td><td>192.168.20.116</td><td>02:00:00:00:01:04</td><td>gateway Port 8 (eth7)</td><td>1000M</td><td class="up">UP</td><td>Direct UDM Pro uplink</td></tr>
+      <tr><td>sec-sensor-01 BMC</td><td>192.168.21.254</td><td>02:00:00:00:01:05</td><td>core-sw-48 0/45</td><td>1000M</td><td class="up">UP</td><td>Out-of-Band management controller</td></tr>
+      <tr><td>nas-storage-01</td><td>192.168.21.18</td><td>02:00:00:00:01:15</td><td>core-sw-48 0/15</td><td>1000M</td><td class="up">UP</td><td>ZFS NAS (SMB/NFS), Git forge, model hub, WireGuard egress</td></tr>
+      <tr><td>core-sw-48 Loopback</td><td>—</td><td>02:00:00:00:00:02</td><td>core-sw-48 0/29 ↔ 0/33</td><td>1000M</td><td class="warn">LOOP [!]</td><td>Self-LLDP patch cable; MSTP loop protection active</td></tr>
+      <tr><td>gpu-compute-01 (wifi3)</td><td>192.168.20.254</td><td>02:00:00:00:02:10</td><td>ap-downstairs (5 GHz Ch 36)</td><td>864/1201M</td><td class="up">UP</td><td>Primary AX210 Wi-Fi; local LLM, ComfyUI, Git, web apps</td></tr>
+      <tr><td>gpu-compute-01 (enp8s0)</td><td>192.168.23.199</td><td>02:00:00:00:02:11</td><td>Wireless Bridge → ap-downstairs</td><td>1000M/1300M</td><td class="up">UP</td><td>Wired NIC behind proxy-ARP wireless bridge</td></tr>
+      <tr><td>workstation-mac</td><td>192.168.20.199</td><td>02:00:00:00:02:12</td><td>ap-downstairs (5 GHz Ch 36)</td><td>1080/816M</td><td class="up">UP</td><td>macOS workstation (en1 active, en0 GbE unused)</td></tr>
+      <tr><td>kvm-console-pc</td><td>192.168.18.131</td><td>02:00:00:00:02:13</td><td>ap-downstairs (5 GHz Ch 36)</td><td>864/1201M</td><td class="up">UP</td><td>Windows host with physical KVM wired to gpu-compute-01</td></tr>
+      <tr><td>smart-tv</td><td>192.168.22.195</td><td>02:00:00:00:02:01</td><td>ap-downstairs (5 GHz Ch 36)</td><td>650/585M</td><td class="up">UP</td><td>Media client</td></tr>
+      <tr><td>voice-assistant</td><td>192.168.22.123</td><td>02:00:00:00:02:02</td><td>ap-downstairs (5 GHz Ch 36)</td><td>97/29M</td><td class="up">UP</td><td>Smart speaker</td></tr>
+      <tr><td>smart-plug</td><td>192.168.16.148</td><td>02:00:00:00:02:03</td><td>ap-downstairs (2.4 GHz Ch 11)</td><td>26/19M</td><td class="up">UP</td><td>2.4 GHz IoT endpoint</td></tr>
+      <tr><td>workstation-linux</td><td>192.168.19.183</td><td>02:00:00:00:03:00</td><td>ap-upstairs (5 GHz Ch 149)</td><td>324/272M</td><td class="up">UP</td><td>Control laptop + 192.168.50.2/24 P2P to compute-node-02</td></tr>
+      <tr><td>compute-node-02</td><td>192.168.50.50 / .23.178</td><td>02:00:00:00:03:01</td><td>workstation-linux P2P Eth</td><td>Direct Eth</td><td class="up">P2P UP</td><td>Secondary Ubuntu compute node</td></tr>
+      <tr><td>laptop-01</td><td>192.168.23.237</td><td>02:00:00:00:03:02</td><td>ap-upstairs (5 GHz)</td><td>Wi-Fi</td><td class="up">UP</td><td>Laptop client</td></tr>
+      <tr><td>laptop-02</td><td>192.168.21.110</td><td>02:00:00:00:03:03</td><td>ap-upstairs (5 GHz Ch 149)</td><td>780/702M</td><td class="up">UP</td><td>Laptop client</td></tr>
+      <tr><td>iot-hub</td><td>192.168.19.42</td><td>02:00:00:00:03:04</td><td>ap-upstairs (2.4 GHz Ch 1)</td><td>72/72M</td><td class="up">UP</td><td>2.4 GHz hub</td></tr>
+      <tr><td>wifi6-client</td><td>192.168.18.230</td><td>02:00:00:00:03:05</td><td>ap-upstairs (5 GHz Ch 149)</td><td>6/576M</td><td class="up">UP</td><td>HE80 wireless endpoint</td></tr>
+      <tr><td>rf-mesh-pi</td><td>192.168.19.27 / .52</td><td>02:00:00:00:04:01</td><td>Reserved</td><td>—</td><td class="off">OFFLINE</td><td>SBC mesh node (LoRa + local AP 192.168.88.0/24)</td></tr>
+      <tr><td>ip-camera-01</td><td>192.168.18.109</td><td>02:00:00:00:04:02</td><td>Wireless Bridge</td><td>—</td><td class="off">OFFLINE</td><td>Wired IP camera behind bridge</td></tr>
+      <tr><td>legacy-server</td><td>192.168.20.61</td><td>02:00:00:00:04:03</td><td>Decommissioned</td><td>—</td><td class="off">OFFLINE</td><td>Archived to nas-storage-01</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>Note on sanitization:</b> Real internal subnets, public WAN addresses, MAC addresses, ISP names, hostnames, and credential details have been replaced with documentation placeholders (<code>192.0.2.0/24</code>, <code>192.168.x.x</code>, <code>02:00:00:xx:xx:xx</code>) while preserving the exact physical/logical topology and L2/L3 diagnostics.
+  </div>
+
+  <footer>CryptoJones &lt;cryptojones@owasp.org&gt; &middot; Reference Network Topology &middot; unlisted / noindex</footer>
+</div>
+<script>
+const svgEl = document.querySelector('#vp svg');
+function setZoom(pct) {
+  svgEl.style.width = pct + '%';
+}
+function downloadSvg() {
+  const blob = new Blob([svgEl.outerHTML], {type: 'image/svg+xml'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'homelab-network-map.svg';
+  a.click();
+}
+function filterRows() {
+  const q = document.getElementById('q').value.toLowerCase();
+  const rows = document.querySelectorAll('#inv tbody tr');
+  let shown = 0;
+  for (const tr of rows) {
+    const match = tr.innerText.toLowerCase().includes(q);
+    tr.style.display = match ? '' : 'none';
+    if (match) shown++;
+  }
+  document.getElementById('cnt').textContent = shown + ' / ' + rows.length + ' endpoints';
+}
+filterRows();
+</script>
+</body>
+</html>
